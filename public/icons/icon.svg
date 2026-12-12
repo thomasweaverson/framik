@@ -1,6 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#111"/>
-  <path d="M142 142h228v228H142z" fill="none" stroke="#f4f1eb" stroke-width="18"/>
-  <path d="M142 196h228M196 142v228" stroke="#f4f1eb" stroke-width="9" opacity=".55"/>
-  <circle cx="314" cy="198" r="22" fill="#f4f1eb"/>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">FRAME</title>
+  <desc id="desc">Camera lens crossed by an infinity ribbon on a soft blue-peach gradient.</desc>
+
+  <defs>
+    <!-- Светлый фон -->
+    <linearGradient id="background" x1="30" y1="20" x2="480" y2="490" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9D8E8"/>
+      <stop offset=".5" stop-color="#D9C9D7"/>
+      <stop offset="1" stop-color="#F6B58F"/>
+    </linearGradient>
+
+    <!-- Корпус объектива -->
+    <linearGradient id="housing" x1="130" y1="100" x2="390" y2="410" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#40566B"/>
+      <stop offset=".55" stop-color="#192A3D"/>
+      <stop offset="1" stop-color="#0C1726"/>
+    </linearGradient>
+
+    <!-- Металлическое кольцо -->
+    <linearGradient id="metal" x1="140" y1="130" x2="370" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1E3"/>
+      <stop offset=".35" stop-color="#8299A9"/>
+      <stop offset=".7" stop-color="#26394C"/>
+      <stop offset="1" stop-color="#E9B99D"/>
+    </linearGradient>
+
+    <!-- Стекло объектива -->
+    <radialGradient id="glass" cx="35%" cy="28%" r="78%">
+      <stop stop-color="#719FBA"/>
+      <stop offset=".32" stop-color="#2B4561"/>
+      <stop offset=".72" stop-color="#142238"/>
+      <stop offset="1" stop-color="#080F1B"/>
+    </radialGradient>
+
+    <!-- Лента бесконечности -->
+    <linearGradient id="ribbon" x1="90" y1="180" x2="430" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EF"/>
+      <stop offset=".38" stop-color="#DCEAF0"/>
+      <stop offset=".7" stop-color="#F8D8C1"/>
+      <stop offset="1" stop-color="#FFF4E7"/>
+    </linearGradient>
+
+    <filter id="shadow" x="30" y="40" width="452" height="452">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+
+    <clipPath id="clip">
+      <rect x="16" y="16" width="480" height="480" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <!-- Background -->
+    <rect width="512" height="512" fill="url(#background)"/>
+    <circle cx="92" cy="106" r="118" fill="#F4FBFC" opacity=".2"/>
+    <circle cx="434" cy="404" r="154" fill="#FFE1C9" opacity=".24"/>
+
+    <!-- Shadow -->
+    <ellipse cx="256" cy="270" rx="168" ry="166"
+      fill="#142438" opacity=".28" filter="url(#shadow)"/>
+
+    <!-- Camera lens body -->
+    <circle cx="256" cy="252" r="157" fill="url(#housing)"/>
+
+    <!-- Outer rings -->
+    <circle cx="256" cy="252" r="150"
+      fill="none" stroke="#F6D8C2" stroke-opacity=".7" stroke-width="3"/>
+
+    <circle cx="256" cy="252" r="139"
+      fill="none" stroke="#819AAA" stroke-opacity=".8" stroke-width="7"/>
+
+    <circle cx="256" cy="252" r="127"
+      fill="none" stroke="#091522" stroke-width="9"/>
+
+    <!-- Inner metal ring -->
+    <circle cx="256" cy="252" r="115" fill="url(#metal)"/>
+    <circle cx="256" cy="252" r="105" fill="#101D2D"/>
+
+    <!-- Optical glass -->
+    <circle cx="256" cy="252" r="96" fill="url(#glass)"/>
+
+    <circle cx="256" cy="252" r="75"
+      fill="none" stroke="#A6D3E5" stroke-opacity=".2" stroke-width="3"/>
+
+    <circle cx="256" cy="252" r="52"
+      fill="none" stroke="#E9B997" stroke-opacity=".22" stroke-width="2"/>
+
+    <circle cx="256" cy="252" r="24" fill="#08111F"/>
+
+    <!-- Infinity ribbon shadow -->
+    <path
+      d="M256 250
+      C219 211 183 183 145 183
+      C102 183 82 213 82 247
+      C82 284 109 311 146 311
+      C185 311 222 278 256 250
+      C290 222 327 189 366 189
+      C403 189 430 216 430 251
+      C430 286 407 314 369 314
+      C331 314 293 281 256 250"
+      fill="none"
+      stroke="#17283A"
+      stroke-opacity=".5"
+      stroke-width="41"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      transform="translate(0 7)"
+    />
+
+    <!-- Infinity ribbon metallic edge -->
+    <path
+      d="M256 250
+      C219 211 183 183 145 183
+      C102 183 82 213 82 247
+      C82 284 109 311 146 311
+      C185 311 222 278 256 250
+      C290 222 327 189 366 189
+      C403 189 430 216 430 251
+      C430 286 407 314 369 314
+      C331 314 293 281 256 250"
+      fill="none"
+      stroke="#D6B9A7"
+      stroke-width="43"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Main infinity ribbon -->
+    <path
+      d="M256 250
+      C219 211 183 183 145 183
+      C102 183 82 213 82 247
+      C82 284 109 311 146 311
+      C185 311 222 278 256 250
+      C290 222 327 189 366 189
+      C403 189 430 216 430 251
+      C430 286 407 314 369 314
+      C331 314 293 281 256 250"
+      fill="none"
+      stroke="url(#ribbon)"
+      stroke-width="34"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
 </svg>
