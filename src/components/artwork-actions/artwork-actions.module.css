@@ -1,0 +1,61 @@
+.actions {
+  display: flex;
+  gap: 7px;
+}
+
+.iconButton {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  color: #c9c4bc;
+  background: #1b1b1b;
+  border: 1px solid #333;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.iconButton:hover {
+  color: #fff;
+  background: #292929;
+  border-color: #3d3d3d;
+}
+
+/* Save lives beside info/source but brightens once the file is on disk. */
+.saveButton[data-state='saved'] {
+  color: #f0ece5;
+  background: #242424;
+  border-color: #4c4c4c;
+}
+
+.saveButton[data-state='fallback'] {
+  color: #d7b08d;
+  border-color: #4d3f33;
+}
+
+.saveButton[data-state='error'] {
+  color: #c98f68;
+  border-color: #4d3a2e;
+}
+
+.saveButton:disabled {
+  opacity: .75;
+  cursor: progress;
+}
+
+.spinner {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

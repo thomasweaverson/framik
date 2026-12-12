@@ -1,0 +1,27 @@
+.app {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+}
+
+.content {
+  width: 100%;
+  max-width: 1000px;
+  flex: 1;
+  margin: 0 auto;
+}
+
+@media (min-width: 700px) {
+  .app {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .app {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}

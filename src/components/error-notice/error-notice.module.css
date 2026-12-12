@@ -1,0 +1,40 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 11px 13px;
+  color: #cfc9c0;
+  background: #191919;
+  border: 1px solid #2c2c2c;
+  border-left: 2px solid #8e887e;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  animation: notice-in 220ms ease both;
+}
+
+.notice button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  color: #f1ece4;
+  background: #262626;
+  border: 1px solid #383838;
+  border-radius: 2px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.notice button:hover {
+  background: #303030;
+}
+
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

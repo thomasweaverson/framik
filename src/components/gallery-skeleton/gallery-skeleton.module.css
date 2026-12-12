@@ -1,0 +1,102 @@
+.skeleton {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  animation: fade-in 300ms ease both;
+}
+
+.skeletonViewport {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(68svh, 760px);
+  min-height: 260px;
+  overflow: hidden;
+  background: #171717;
+  border-radius: 3px;
+  isolation: isolate;
+}
+
+.skeletonShimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #161616 22%, #222 38%, #1b1b1b 52%, #161616 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.7s linear infinite;
+}
+
+.skeletonRing {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #3b3b3b;
+  border-top-color: #e6e1d8;
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.skeletonLabel {
+  position: absolute;
+  bottom: 18px;
+  color: #8f8a82;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.skeletonCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 2px 0;
+}
+
+.skeletonLine {
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1d1d1d, #262626, #1d1d1d);
+  background-size: 200% 100%;
+  animation: shimmer 1.7s linear infinite;
+}
+
+.skeletonEyebrow {
+  width: 110px;
+  height: 8px;
+}
+
+.skeletonTitle {
+  width: min(420px, 72%);
+  height: 19px;
+}
+
+.skeletonMeta {
+  width: 200px;
+  height: 9px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  to { background-position-x: -220%; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 700px) {
+  .skeletonViewport {
+    height: min(70svh, 820px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonShimmer,
+  .skeletonLine,
+  .skeletonRing {
+    animation: none;
+  }
+}

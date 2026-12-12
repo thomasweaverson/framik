@@ -1,0 +1,47 @@
+import type { Artwork } from '../../types/artwork';
+import ArtworkImage from '../artwork-image/artwork-image';
+import styles from './artwork-stage.module.css';
+
+interface Props {
+  artwork: Artwork;
+  onNext: () => void;
+  onImageError: (id: string) => void;
+  onImageReady: (id: string) => void;
+  disabled: boolean;
+  buffering: boolean;
+}
+
+export default function ArtworkStage({
+  artwork,
+  onNext,
+  onImageError,
+  onImageReady,
+  disabled,
+  buffering,
+}: Props) {
+  return (
+    <button
+      className={styles.imageButton}
+      onClick={onNext}
+      disabled={disabled}
+      aria-label="Показать следующую фотографию"
+    >
+      <div className={styles.imageViewport}>
+        <ArtworkImage
+          key={artwork.id}
+          artwork={artwork}
+          onError={onImageError}
+          onReady={onImageReady}
+        />
+        <span className={styles.tapHint} aria-hidden="true">TAP TO DISCOVER</span>
+
+        {buffering && (
+          <span className={styles.buffering} role="status">
+            <span className={styles.bufferingRing} aria-hidden="true" />
+            Подбираем следующий кадр
+          </span>
+        )}
+      </div>
+    </button>
+  );
+}

@@ -1,0 +1,12 @@
+.intro {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: #77736d;
+  font-size: 9px;
+  letter-spacing: .15em;
+}
+
+.label {
+  margin: 0;
+}

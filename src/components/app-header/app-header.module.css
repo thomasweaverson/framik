@@ -1,0 +1,46 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 38px;
+  margin: 0 auto clamp(24px, 5vh, 48px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f0ece5;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-decoration: none;
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #89847c;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  background: #9c9c8b;
+  border-radius: 50%;
+}
+
+.statusDot[data-online='false'] {
+  background: #bd805c;
+}
+
+@media (min-width: 700px) {
+  .header {
+    margin-bottom: 38px;
+  }
+}

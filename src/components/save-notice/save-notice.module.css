@@ -1,0 +1,49 @@
+.saveNotice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  color: #949089;
+  font-size: 10px;
+  letter-spacing: .04em;
+  animation: details-in 180ms ease both;
+}
+
+.saveNotice[data-state='saved'] {
+  color: #b5b0a8;
+}
+
+.saveNotice[data-state='error'] {
+  color: #c98f68;
+}
+
+.saveDot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  background: #5a574f;
+  border-radius: 50%;
+}
+
+.saveNotice[data-state='saved'] .saveDot {
+  background: #d7d0c4;
+}
+
+.saveNotice[data-state='fallback'] .saveDot {
+  background: #b08a68;
+}
+
+.saveNotice[data-state='error'] .saveDot {
+  background: #c98f68;
+}
+
+@keyframes details-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saveNotice {
+    animation: none;
+  }
+}

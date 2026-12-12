@@ -1,0 +1,95 @@
+.imageButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.imageButton:disabled {
+  cursor: default;
+}
+
+.imageViewport {
+  position: relative;
+  height: min(68svh, 760px);
+  min-height: 260px;
+  overflow: hidden;
+  background: #1a1a1a;
+  border-radius: 3px;
+  isolation: isolate;
+}
+
+.tapHint {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  padding: 7px 9px;
+  color: #fff;
+  background: rgb(0 0 0 / 38%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: .14em;
+  opacity: .8;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.buffering {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  color: #f2eee7;
+  background: rgb(17 17 17 / 62%);
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+  animation: pill-in 220ms ease both;
+}
+
+.bufferingRing {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-top-color: #f2eee7;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes pill-in {
+  from { opacity: 0; transform: translate(-50%, -5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (min-width: 700px) {
+  .imageViewport {
+    height: min(70svh, 820px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buffering {
+    animation: none;
+  }
+
+  .bufferingRing {
+    animation: none;
+  }
+}
