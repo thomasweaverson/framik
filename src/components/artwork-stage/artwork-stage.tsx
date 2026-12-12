@@ -1,6 +1,7 @@
-import type { Artwork } from '../../types/artwork';
-import ArtworkImage from '../artwork-image/artwork-image';
-import styles from './artwork-stage.module.css';
+import { useState } from "react";
+import type { Artwork } from "../../types/artwork";
+import ArtworkImage from "../artwork-image/artwork-image";
+import styles from "./artwork-stage.module.css";
 
 interface Props {
   artwork: Artwork;
@@ -19,10 +20,15 @@ export default function ArtworkStage({
   disabled,
   buffering,
 }: Props) {
+  const [tapCount, setTapCount] = useState(0);
+
   return (
     <button
       className={styles.imageButton}
-      onClick={onNext}
+      onClick={() => {
+        onNext();
+        setTapCount((prev) => prev + 1);
+      }}
       disabled={disabled}
       aria-label="Показать следующую фотографию"
     >
@@ -33,7 +39,14 @@ export default function ArtworkStage({
           onError={onImageError}
           onReady={onImageReady}
         />
-        <span className={styles.tapHint} aria-hidden="true">TAP TO DISCOVER</span>
+        <span
+          className={`${styles.tapHint} ${
+            tapCount >= 3 ? styles.tapHintHidden : ""
+          }`}
+          aria-hidden="true"
+        >
+          TAP TO DISCOVER
+        </span>
 
         {buffering && (
           <span className={styles.buffering} role="status">

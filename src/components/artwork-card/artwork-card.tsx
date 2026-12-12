@@ -12,6 +12,7 @@ interface Props {
   onImageReady: (id: string) => void;
   disabled: boolean;
   buffering: boolean;
+  queueCount: number;
 }
 
 export default function ArtworkCard({
@@ -21,6 +22,7 @@ export default function ArtworkCard({
   onImageReady,
   disabled,
   buffering,
+  queueCount
 }: Props) {
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const { saveStatus, save } = useArtworkSave(artwork);
@@ -41,6 +43,7 @@ export default function ArtworkCard({
         artwork={artwork}
         saveStatus={saveStatus}
         showDetails={showDetails}
+        queueCount={queueCount}
         onSave={save}
         onToggleDetails={() => setDetailsId(showDetails ? null : artwork.id)}
       />

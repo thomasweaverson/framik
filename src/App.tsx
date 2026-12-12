@@ -3,12 +3,12 @@ import AppHeader from "./components/app-header/app-header";
 import ArtworkCard from "./components/artwork-card/artwork-card";
 import ErrorNotice from "./components/error-notice/error-notice";
 import GalleryIntro from "./components/gallery-intro/gallery-intro";
-import GalleryNavigation from "./components/gallery-navigation/gallery-navigation";
 import GallerySkeleton from "./components/gallery-skeleton/gallery-skeleton";
 import ScreenReaderStatus from "./components/screen-reader-status/screen-reader-status";
 import { useGallery } from "./hooks/use-gallery";
 import { useOnlineStatus } from "./hooks/use-online-status";
 import styles from "./app.module.css";
+import BufferCount from "./components/gallery-navigation/gallery-navigation";
 
 export default function App() {
   const {
@@ -23,7 +23,7 @@ export default function App() {
     handleImageReady,
   } = useGallery();
   const isOnline = useOnlineStatus();
-  const artworkNumber = current ? current.id.split("-").pop() ?? "—" : null;
+  const artworkNumber = current ? (current.id.split("-").pop() ?? "—") : null;
 
   return (
     <div className={styles.app}>
@@ -40,6 +40,7 @@ export default function App() {
             onImageReady={handleImageReady}
             disabled={buffering}
             buffering={buffering}
+            queueCount={queueCount}
           />
         ) : (
           initializing && <GallerySkeleton />
@@ -47,17 +48,7 @@ export default function App() {
 
         {error && <ErrorNotice error={error} onRetry={retry} />}
 
-        <GalleryNavigation
-          hasCurrent={current !== null}
-          buffering={buffering}
-          queueCount={queueCount}
-          onNext={next}
-        />
-
-        <ScreenReaderStatus
-          buffering={buffering}
-          initializing={initializing}
-        />
+        <ScreenReaderStatus buffering={buffering} initializing={initializing} />
       </div>
 
       <AppFooter />

@@ -1,14 +1,16 @@
-import type { Artwork } from '../../types/artwork';
-import type { SaveStatus } from '../../types/save-status';
-import ArtworkActions from '../artwork-actions/artwork-actions';
-import ArtworkDetails from '../artwork-details/artwork-details';
-import SaveNotice from '../save-notice/save-notice';
-import styles from './artwork-caption.module.css';
+import type { Artwork } from "../../types/artwork";
+import type { SaveStatus } from "../../types/save-status";
+import ArtworkActions from "../artwork-actions/artwork-actions";
+import ArtworkDetails from "../artwork-details/artwork-details";
+import BufferCount from "../gallery-navigation/gallery-navigation";
+import SaveNotice from "../save-notice/save-notice";
+import styles from "./artwork-caption.module.css";
 
 interface Props {
   artwork: Artwork;
   saveStatus: SaveStatus;
   showDetails: boolean;
+  queueCount: number;
   onSave: () => void;
   onToggleDetails: () => void;
 }
@@ -17,21 +19,18 @@ export default function ArtworkCaption({
   artwork,
   saveStatus,
   showDetails,
+  queueCount,
   onSave,
   onToggleDetails,
 }: Props) {
   const creatorLine =
-    [artwork.creator, artwork.date].filter(Boolean).join(' · ') ||
-    'Автор и дата не указаны';
+    [artwork.creator, artwork.date].filter(Boolean).join(" · ") ||
+    "Автор и дата не указаны";
 
   return (
     <section className={styles.caption}>
       <div className={styles.metadata}>
-        <div className={styles.titleBlock}>
-          <p className={styles.eyebrow}>{artwork.source}</p>
-          <h1 className={styles.title}>{artwork.title}</h1>
-          <p className={styles.creator}>{creatorLine}</p>
-        </div>
+        <BufferCount queueCount={queueCount} />
         <ArtworkActions
           saveStatus={saveStatus}
           sourceUrl={artwork.sourceUrl}
@@ -39,6 +38,13 @@ export default function ArtworkCaption({
           onSave={onSave}
           onToggleDetails={onToggleDetails}
         />
+      </div>
+      <div className={styles.info}>
+        <div className={styles.titleBlock}>
+          <p className={styles.eyebrow}>{artwork.source}</p>
+          <h1 className={styles.title}>{artwork.title}</h1>
+          <p className={styles.creator}>{creatorLine}</p>
+        </div>
       </div>
       <SaveNotice status={saveStatus} />
       {showDetails && <ArtworkDetails artwork={artwork} />}
