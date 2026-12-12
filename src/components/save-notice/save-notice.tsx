@@ -4,9 +4,9 @@ import styles from './save-notice.module.css';
 type VisibleStatus = 'saved' | 'fallback' | 'error';
 
 const SAVE_NOTICE: Record<VisibleStatus, string> = {
-  saved: 'Изображение сохранено',
-  fallback: 'Страница изображения открыта в новой вкладке',
-  error: 'Не удалось сохранить изображение',
+  saved: 'Image saved',
+  fallback: 'Image page opened in a new tab',
+  error: 'Could not save the image',
 };
 
 interface Props {

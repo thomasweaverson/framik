@@ -11,7 +11,7 @@ export default function ErrorNotice({ error, onRetry }: Props) {
     <div className={styles.notice} role="status">
       <span>{error}</span>
       <button onClick={onRetry}>
-        <RefreshCw size={14} /> Повторить
+        <RefreshCw size={14} /> Retry
       </button>
     </div>
   );

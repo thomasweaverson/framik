@@ -8,7 +8,7 @@ interface Props {
 export default function AppHeader({ isOnline }: Props) {
   return (
     <header className={styles.header}>
-      <a className={styles.brand} href="/" aria-label="framik — главная">
+      <a className={styles.brand} href="/" aria-label="framik — home">
         <Aperture size={21} strokeWidth={1.6} />
         <span>framik</span>
       </a>

@@ -6,7 +6,7 @@ export default function GallerySkeleton() {
       <div className={styles.skeletonViewport}>
         <span className={styles.skeletonShimmer} aria-hidden="true" />
         <span className={styles.skeletonRing} aria-hidden="true" />
-        <span className={styles.skeletonLabel}>Собираем коллекцию</span>
+        <span className={styles.skeletonLabel}>Assembling the collection</span>
       </div>
       <div className={styles.skeletonCaption} aria-hidden="true">
         <span className={`${styles.skeletonLine} ${styles.skeletonEyebrow}`} />

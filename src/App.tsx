@@ -8,7 +8,6 @@ import ScreenReaderStatus from "./components/screen-reader-status/screen-reader-
 import { useGallery } from "./hooks/use-gallery";
 import { useOnlineStatus } from "./hooks/use-online-status";
 import styles from "./app.module.css";
-import BufferCount from "./components/gallery-navigation/gallery-navigation";
 
 export default function App() {
   const {

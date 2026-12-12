@@ -186,7 +186,7 @@ export function useGallery() {
         commit({
           buffering: false,
           initializing: false,
-          error: 'Не удалось обновить подборку. Попробуем ещё раз?',
+          error: 'Could not refresh the selection. Try again?',
         });
         ensureBufferRef.current();
       }
@@ -234,7 +234,7 @@ export function useGallery() {
       if (imageFailuresRef.current >= MAX_IMAGE_FAILURES) {
         commit({
           buffering: false,
-          error: 'Изображения не загружаются. Проверьте подключение и попробуйте снова.',
+          error: 'Images are not loading. Check your connection and try again.',
         });
         ensureBufferRef.current();
         return;
@@ -308,7 +308,7 @@ export function useGallery() {
         // Keep the skeleton visible: the buffer keeps retrying in the
         // background and will promote the first healthy candidate.
         initializing: stateRef.current.current === null,
-        error: 'Источники временно недоступны. Попробуем ещё раз?',
+        error: 'Sources are temporarily unavailable. Try again?',
       });
       ensureBufferRef.current();
     };

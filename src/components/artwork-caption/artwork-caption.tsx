@@ -25,7 +25,7 @@ export default function ArtworkCaption({
 }: Props) {
   const creatorLine =
     [artwork.creator, artwork.date].filter(Boolean).join(" · ") ||
-    "Автор и дата не указаны";
+    "Creator and date not specified";
 
   return (
     <section className={styles.caption}>

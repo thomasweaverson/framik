@@ -24,8 +24,8 @@ export default function ArtworkActions({
         onClick={onSave}
         disabled={saveStatus === 'saving'}
         data-state={saveStatus}
-        aria-label="Сохранить изображение"
-        title="Сохранить изображение"
+        aria-label="Save image"
+        title="Save image"
       >
         {saveStatus === 'saving' ? (
           <LoaderCircle className={styles.spinner} size={18} strokeWidth={1.7} />
@@ -38,7 +38,7 @@ export default function ArtworkActions({
       <button
         className={styles.iconButton}
         onClick={onToggleDetails}
-        aria-label="Информация об изображении"
+        aria-label="Image information"
         aria-expanded={showDetails}
       >
         <Info size={19} strokeWidth={1.7} />
@@ -48,7 +48,7 @@ export default function ArtworkActions({
         href={sourceUrl}
         target="_blank"
         rel="noreferrer"
-        aria-label="Открыть источник"
+        aria-label="Open source"
         onClick={(event) => event.stopPropagation()}
       >
         <ExternalLink size={18} strokeWidth={1.7} />

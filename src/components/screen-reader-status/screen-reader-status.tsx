@@ -7,9 +7,9 @@ interface Props {
 
 export default function ScreenReaderStatus({ buffering, initializing }: Props) {
   const message = buffering
-    ? 'Загружаем следующее изображение'
+    ? 'Loading the next image'
     : initializing
-      ? 'Загружаем галерею'
+      ? 'Loading the gallery'
       : '';
 
   return (

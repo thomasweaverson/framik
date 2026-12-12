@@ -30,7 +30,7 @@ export default function ArtworkStage({
         setTapCount((prev) => prev + 1);
       }}
       disabled={disabled}
-      aria-label="Показать следующую фотографию"
+      aria-label="Show next photo"
     >
       <div className={styles.imageViewport}>
         <ArtworkImage
@@ -51,7 +51,7 @@ export default function ArtworkStage({
         {buffering && (
           <span className={styles.buffering} role="status">
             <span className={styles.bufferingRing} aria-hidden="true" />
-            Подбираем следующий кадр
+            Finding the next shot
           </span>
         )}
       </div>
