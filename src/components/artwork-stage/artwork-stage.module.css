@@ -38,15 +38,15 @@
   backdrop-filter: blur(8px);
   pointer-events: none;
   transition:
-    opacity 420ms ease,
-    transform 420ms ease,
-    filter 420ms ease;
+    opacity 1000ms ease,
+    transform 400ms ease,
+    filter 400ms ease;
 }
 
 .tapHintHidden {
   opacity: 0;
-  transform: translateY(4px);
-  filter: blur(2px);
+  transform: translateY(16px);
+  filter: blur(4px);
 }
 
 .buffering {
