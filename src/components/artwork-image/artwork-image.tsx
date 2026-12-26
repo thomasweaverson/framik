@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import type { Artwork } from '../../types/artwork';
+import { rememberImageDimensions } from '../../services/image-info';
+import type { ImageDimensions } from '../../services/image-info';
 import styles from './artwork-image.module.css';
 
 interface Props {
   artwork: Artwork;
   onError: (id: string) => void;
   onReady: (id: string) => void;
+  onDimensions?: (dimensions: ImageDimensions) => void;
 }
 
-export default function ArtworkImage({ artwork, onError, onReady }: Props) {
+export default function ArtworkImage({ artwork, onError, onReady, onDimensions }: Props) {
   const [previewReady, setPreviewReady] = useState(false);
   const [imageReady, setImageReady] = useState(false);
 
@@ -39,7 +42,13 @@ export default function ArtworkImage({ artwork, onError, onReady }: Props) {
         decoding="async"
         fetchPriority="high"
         draggable={false}
-        onLoad={() => {
+        onLoad={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget;
+          if (naturalWidth > 0 && naturalHeight > 0) {
+            const dimensions = { width: naturalWidth, height: naturalHeight };
+            rememberImageDimensions(artwork.imageUrl, dimensions);
+            onDimensions?.(dimensions);
+          }
           setImageReady(true);
           onReady(artwork.id);
         }}

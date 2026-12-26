@@ -11,6 +11,7 @@
 
 .details p {
   margin: 0 0 7px;
+  overflow-wrap: anywhere;
 }
 
 .details p:last-child {

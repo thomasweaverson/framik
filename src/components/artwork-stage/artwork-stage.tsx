@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Artwork } from "../../types/artwork";
+import type { ImageDimensions } from "../../services/image-info";
 import ArtworkImage from "../artwork-image/artwork-image";
 import styles from "./artwork-stage.module.css";
 
@@ -8,6 +9,7 @@ interface Props {
   onNext: () => void;
   onImageError: (id: string) => void;
   onImageReady: (id: string) => void;
+  onImageDimensions: (dimensions: ImageDimensions) => void;
   disabled: boolean;
   buffering: boolean;
 }
@@ -17,6 +19,7 @@ export default function ArtworkStage({
   onNext,
   onImageError,
   onImageReady,
+  onImageDimensions,
   disabled,
   buffering,
 }: Props) {
@@ -38,6 +41,7 @@ export default function ArtworkStage({
           artwork={artwork}
           onError={onImageError}
           onReady={onImageReady}
+          onDimensions={onImageDimensions}
         />
         <span
           className={`${styles.tapHint} ${

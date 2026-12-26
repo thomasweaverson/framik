@@ -13,6 +13,7 @@ export interface Artwork {
   sourceUrl: string;
   license?: string;
   creditLine?: string;
+  fileSizeBytes?: number;
 }
 
 export interface ArtworkProvider {

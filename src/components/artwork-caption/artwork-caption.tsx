@@ -1,5 +1,6 @@
 import type { Artwork } from "../../types/artwork";
 import type { SaveStatus } from "../../types/save-status";
+import type { ImageDimensions } from "../../services/image-info";
 import ArtworkActions from "../artwork-actions/artwork-actions";
 import ArtworkDetails from "../artwork-details/artwork-details";
 import BufferCount from "../gallery-navigation/gallery-navigation";
@@ -11,6 +12,7 @@ interface Props {
   saveStatus: SaveStatus;
   showDetails: boolean;
   queueCount: number;
+  dimensions: ImageDimensions | null;
   onSave: () => void;
   onToggleDetails: () => void;
 }
@@ -20,6 +22,7 @@ export default function ArtworkCaption({
   saveStatus,
   showDetails,
   queueCount,
+  dimensions,
   onSave,
   onToggleDetails,
 }: Props) {
@@ -47,7 +50,9 @@ export default function ArtworkCaption({
         </div>
       </div>
       <SaveNotice status={saveStatus} />
-      {showDetails && <ArtworkDetails artwork={artwork} />}
+      {showDetails && (
+        <ArtworkDetails artwork={artwork} dimensions={dimensions} />
+      )}
     </section>
   );
 }

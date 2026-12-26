@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Artwork } from '../../types/artwork';
 import { useArtworkSave } from '../../hooks/use-artwork-save';
+import { getCachedImageDimensions } from '../../services/image-info';
+import type { ImageDimensions } from '../../services/image-info';
 import ArtworkCaption from '../artwork-caption/artwork-caption';
 import ArtworkStage from '../artwork-stage/artwork-stage';
 import styles from './artwork-card.module.css';
@@ -25,8 +27,16 @@ export default function ArtworkCard({
   queueCount
 }: Props) {
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [imageDimensions, setImageDimensions] = useState<{
+    url: string;
+    value: ImageDimensions;
+  } | null>(null);
   const { saveStatus, save } = useArtworkSave(artwork);
   const showDetails = detailsId === artwork.id;
+  const dimensions =
+    imageDimensions?.url === artwork.imageUrl
+      ? imageDimensions.value
+      : getCachedImageDimensions(artwork.imageUrl);
 
   return (
     <main className={styles.main} aria-busy={buffering}>
@@ -35,6 +45,9 @@ export default function ArtworkCard({
         onNext={onNext}
         onImageError={onImageError}
         onImageReady={onImageReady}
+        onImageDimensions={(value) =>
+          setImageDimensions({ url: artwork.imageUrl, value })
+        }
         disabled={disabled}
         buffering={buffering}
       />
@@ -44,6 +57,7 @@ export default function ArtworkCard({
         saveStatus={saveStatus}
         showDetails={showDetails}
         queueCount={queueCount}
+        dimensions={dimensions}
         onSave={save}
         onToggleDetails={() => setDetailsId(showDetails ? null : artwork.id)}
       />

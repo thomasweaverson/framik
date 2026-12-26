@@ -14,6 +14,7 @@ interface OpenverseItem {
   license_version?: string;
   source?: string;
   description?: string;
+  filesize?: number;
   tags?: Array<{ name?: string }>;
 }
 
@@ -73,6 +74,10 @@ export const openverseProvider: ArtworkProvider = {
 
       const item = items[Math.floor(Math.random() * items.length)];
       const license = [item.license?.toUpperCase(), item.license_version].filter(Boolean).join(' ');
+      const fileSizeBytes =
+        typeof item.filesize === 'number' && Number.isFinite(item.filesize) && item.filesize > 0
+          ? item.filesize
+          : undefined;
 
       return {
         id: `openverse-${item.id}`,
@@ -84,6 +89,7 @@ export const openverseProvider: ArtworkProvider = {
         source: 'Openverse',
         sourceUrl: item.foreign_landing_url || item.url!,
         license: license ? `${license} · ${item.source ?? 'Openverse'}` : undefined,
+        fileSizeBytes,
       };
     }
 
