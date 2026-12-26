@@ -12,6 +12,7 @@ interface Props {
   onImageDimensions: (dimensions: ImageDimensions) => void;
   disabled: boolean;
   buffering: boolean;
+  imageAttempt: number;
 }
 
 export default function ArtworkStage({
@@ -22,6 +23,7 @@ export default function ArtworkStage({
   onImageDimensions,
   disabled,
   buffering,
+  imageAttempt,
 }: Props) {
   const [tapCount, setTapCount] = useState(0);
 
@@ -37,7 +39,7 @@ export default function ArtworkStage({
     >
       <div className={styles.imageViewport}>
         <ArtworkImage
-          key={artwork.id}
+          key={`${artwork.id}-${imageAttempt}`}
           artwork={artwork}
           onError={onImageError}
           onReady={onImageReady}

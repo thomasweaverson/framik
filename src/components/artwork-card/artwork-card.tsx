@@ -15,6 +15,7 @@ interface Props {
   disabled: boolean;
   buffering: boolean;
   queueCount: number;
+  imageAttempt: number;
 }
 
 export default function ArtworkCard({
@@ -24,7 +25,8 @@ export default function ArtworkCard({
   onImageReady,
   disabled,
   buffering,
-  queueCount
+  queueCount,
+  imageAttempt
 }: Props) {
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [imageDimensions, setImageDimensions] = useState<{
@@ -50,6 +52,7 @@ export default function ArtworkCard({
         }
         disabled={disabled}
         buffering={buffering}
+        imageAttempt={imageAttempt}
       />
       <ArtworkCaption
         key={artwork.id}

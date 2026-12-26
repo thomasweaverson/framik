@@ -16,6 +16,7 @@ export default function App() {
     buffering,
     error,
     queueCount,
+    imageAttempt,
     next,
     retry,
     handleImageError,
@@ -40,6 +41,7 @@ export default function App() {
             disabled={buffering}
             buffering={buffering}
             queueCount={queueCount}
+            imageAttempt={imageAttempt}
           />
         ) : (
           initializing && <GallerySkeleton />

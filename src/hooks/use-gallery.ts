@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Artwork } from '../types/artwork';
+import type { LoadingDirection } from '../types/loading-direction';
+import {
+  clearRecentImages,
+  isRecentImageReady,
+  loadRecentImage,
+  retainRecentImages,
+} from '../services/recent-image-cache';
 import { getRandomArtwork, preloadFullArtwork, preloadPreview } from '../services/artwork-service';
 
-/** Number of ready-to-show candidates kept in memory. */
+/** Number of ready-to-show candidates kept ahead of the current photo. */
 const BUFFER_SIZE = 6;
+/** Full-size images kept behind the current photo for instant Back navigation. */
+const RETAINED_BEHIND = 6;
 /** Candidates verified in parallel. Keeps the buffer warm without flooding APIs. */
 const MAX_CONCURRENT_FILLS = 2;
 const MAX_ATTEMPTS = 5;
@@ -13,12 +22,22 @@ const MAX_IMAGE_FAILURES = 4;
 const RETRY_BACKOFF_MS = 2800;
 const FULL_PREFETCH_DELAY_MS = 1400;
 
+type RetryAction = 'next' | 'previous' | 'reload';
+
+interface TimelineEntry {
+  artwork: Artwork;
+  visited: boolean;
+}
+
 export interface GalleryState {
   current: Artwork | null;
   initializing: boolean;
   buffering: boolean;
   error: string | null;
   queueCount: number;
+  canGoBack: boolean;
+  loadingDirection: LoadingDirection | null;
+  imageAttempt: number;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -30,10 +49,14 @@ export function useGallery() {
     buffering: false,
     error: null,
     queueCount: 0,
+    canGoBack: false,
+    loadingDirection: null,
+    imageAttempt: 0,
   });
 
   const stateRef = useRef(state);
-  const queueRef = useRef<Artwork[]>([]);
+  const timelineRef = useRef<TimelineEntry[]>([]);
+  const cursorRef = useRef(-1);
   const workersRef = useRef(0);
   const mountedRef = useRef(false);
   const generationRef = useRef(0);
@@ -43,6 +66,7 @@ export function useGallery() {
   const prefetchedUrlRef = useRef<string | null>(null);
   const pendingReplacementRef = useRef(false);
   const imageFailuresRef = useRef(0);
+  const lastActionRef = useRef<RetryAction>('next');
   const ensureBufferRef = useRef<() => void>(() => {});
 
   const commit = useCallback((patch: Partial<GalleryState>) => {
@@ -58,8 +82,24 @@ export function useGallery() {
     }
   }, []);
 
-  // Warm the head of the buffer shortly after the current image settles, so the
-  // next transition is instant without competing with the initial paint.
+  const aheadCount = useCallback(() => {
+    return Math.max(0, timelineRef.current.length - cursorRef.current - 1);
+  }, []);
+
+  const updateRetainedBehind = useCallback(() => {
+    const timeline = timelineRef.current;
+    const cursor = cursorRef.current;
+    const urls: string[] = [];
+    const earliest = Math.max(0, cursor - RETAINED_BEHIND);
+    for (let index = cursor - 1; index >= earliest; index -= 1) {
+      const entry = timeline[index];
+      if (entry) urls.push(entry.artwork.imageUrl);
+    }
+    retainRecentImages(urls);
+  }, []);
+
+  // Warm the next full-size image shortly after the current image settles, so
+  // stepping forward is instant without competing with the initial paint.
   const schedulePrefetch = useCallback(() => {
     if (prefetchTimerRef.current !== null) {
       window.clearTimeout(prefetchTimerRef.current);
@@ -68,14 +108,36 @@ export function useGallery() {
       prefetchTimerRef.current = null;
       if (!mountedRef.current || !navigator.onLine) return;
       if (document.visibilityState === 'hidden') return;
-      const head = queueRef.current[0];
-      if (!head || head.imageUrl === prefetchedUrlRef.current) return;
-      prefetchedUrlRef.current = head.imageUrl;
-      void preloadFullArtwork(head).catch(() => {
+      const upcoming = timelineRef.current[cursorRef.current + 1]?.artwork;
+      if (!upcoming || upcoming.imageUrl === prefetchedUrlRef.current) return;
+      prefetchedUrlRef.current = upcoming.imageUrl;
+      void preloadFullArtwork(upcoming).catch(() => {
         prefetchedUrlRef.current = null;
       });
     }, FULL_PREFETCH_DELAY_MS);
   }, []);
+
+  const showAt = useCallback(
+    (index: number) => {
+      const entry = timelineRef.current[index];
+      if (!entry) return;
+      cursorRef.current = index;
+      pendingReplacementRef.current = false;
+      commit({
+        current: entry.artwork,
+        initializing: false,
+        buffering: false,
+        error: null,
+        loadingDirection: null,
+        queueCount: Math.min(BUFFER_SIZE, Math.max(0, timelineRef.current.length - index - 1)),
+        canGoBack: index > 0,
+      });
+      updateRetainedBehind();
+      ensureBufferRef.current();
+      schedulePrefetch();
+    },
+    [commit, schedulePrefetch, updateRetainedBehind],
+  );
 
   const ensureBuffer = useCallback(() => {
     if (!mountedRef.current) return;
@@ -83,7 +145,7 @@ export function useGallery() {
 
     while (
       workersRef.current < MAX_CONCURRENT_FILLS &&
-      queueRef.current.length + workersRef.current < BUFFER_SIZE
+      aheadCount() + workersRef.current < BUFFER_SIZE
     ) {
       workersRef.current += 1;
 
@@ -92,7 +154,7 @@ export function useGallery() {
         try {
           for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
             if (!mountedRef.current || generation !== generationRef.current) return;
-            if (queueRef.current.length >= BUFFER_SIZE) return;
+            if (aheadCount() >= BUFFER_SIZE) return;
 
             try {
               const artwork = await getRandomArtwork();
@@ -100,27 +162,20 @@ export function useGallery() {
               // Cheap preview probe: rejects broken records before they reach the UI.
               await preloadPreview(artwork);
               if (!mountedRef.current || generation !== generationRef.current) return;
-              if (queueRef.current.length >= BUFFER_SIZE) return;
-              if (queueRef.current.some((item) => item.id === artwork.id)) return;
+              // The cursor may have moved while the candidate was verified.
+              if (aheadCount() >= BUFFER_SIZE) return;
+              if (timelineRef.current.some((entry) => entry.artwork.id === artwork.id)) return;
 
-              queueRef.current.push(artwork);
+              timelineRef.current.push({ artwork, visited: false });
               completed = true;
 
               // If the visible image broke — or the first screen never found a
               // healthy source — a recovered background candidate takes over.
               if (pendingReplacementRef.current || stateRef.current.current === null) {
                 pendingReplacementRef.current = false;
-                const replacement = queueRef.current.shift() ?? artwork;
-                commit({
-                  current: replacement,
-                  initializing: false,
-                  buffering: false,
-                  error: null,
-                  queueCount: queueRef.current.length,
-                });
-                ensureBufferRef.current();
+                showAt(timelineRef.current.length - 1);
               } else {
-                commit({ queueCount: queueRef.current.length });
+                commit({ queueCount: Math.min(BUFFER_SIZE, aheadCount()) });
               }
 
               schedulePrefetch();
@@ -132,7 +187,7 @@ export function useGallery() {
         } finally {
           workersRef.current = Math.max(0, workersRef.current - 1);
           if (!mountedRef.current || generation !== generationRef.current) return;
-          if (queueRef.current.length + workersRef.current < BUFFER_SIZE) {
+          if (aheadCount() + workersRef.current < BUFFER_SIZE) {
             if (completed) ensureBufferRef.current();
             else if (retryTimerRef.current === null) {
               retryTimerRef.current = window.setTimeout(() => {
@@ -144,14 +199,15 @@ export function useGallery() {
         }
       })();
     }
-  }, [commit, schedulePrefetch]);
+  }, [aheadCount, commit, schedulePrefetch, showAt]);
 
   ensureBufferRef.current = ensureBuffer;
 
   const fetchAndShow = useCallback(async () => {
     if (!mountedRef.current || advancingRef.current) return;
     advancingRef.current = true;
-    commit({ buffering: true, error: null });
+    lastActionRef.current = 'next';
+    commit({ buffering: true, error: null, loadingDirection: 'next' });
 
     try {
       const deadline = Date.now() + FOREGROUND_DEADLINE_MS;
@@ -165,16 +221,11 @@ export function useGallery() {
           // keeps dead hosts and broken records out of the foreground entirely.
           await preloadPreview(artwork);
           if (!mountedRef.current || generation !== generationRef.current) return;
-          pendingReplacementRef.current = false;
-          commit({
-            current: artwork,
-            initializing: false,
-            buffering: false,
-            error: null,
-            queueCount: queueRef.current.length,
-          });
-          ensureBufferRef.current();
-          schedulePrefetch();
+          if (timelineRef.current.some((entry) => entry.artwork.id === artwork.id)) {
+            throw new Error('Duplicate artwork');
+          }
+          timelineRef.current.push({ artwork, visited: false });
+          showAt(timelineRef.current.length - 1);
           return;
         } catch {
           if (!mountedRef.current || generation !== generationRef.current) return;
@@ -185,6 +236,7 @@ export function useGallery() {
       if (mountedRef.current) {
         commit({
           buffering: false,
+          loadingDirection: null,
           initializing: false,
           error: 'Could not refresh the selection. Try again?',
         });
@@ -193,31 +245,76 @@ export function useGallery() {
     } finally {
       advancingRef.current = false;
     }
-  }, [commit, schedulePrefetch]);
+  }, [commit, showAt]);
 
   const next = useCallback(() => {
-    if (!mountedRef.current || stateRef.current.buffering) return;
+    if (!mountedRef.current || stateRef.current.buffering || advancingRef.current) return;
     imageFailuresRef.current = 0;
+    lastActionRef.current = 'next';
 
-    const candidate = queueRef.current.shift();
-    if (candidate) {
-      pendingReplacementRef.current = false;
-      commit({
-        current: candidate,
-        error: null,
-        buffering: false,
-        queueCount: queueRef.current.length,
-      });
-      ensureBufferRef.current();
-      schedulePrefetch();
+    const cursor = cursorRef.current;
+    if (cursor + 1 < timelineRef.current.length) {
+      showAt(cursor + 1);
       return;
     }
 
     void fetchAndShow();
-  }, [commit, fetchAndShow, schedulePrefetch]);
+  }, [fetchAndShow, showAt]);
+
+  const loadPrevious = useCallback(
+    async (target: Artwork, targetIndex: number) => {
+      if (!mountedRef.current || advancingRef.current) return;
+      advancingRef.current = true;
+      const generation = generationRef.current;
+      lastActionRef.current = 'previous';
+      commit({ buffering: true, error: null, loadingDirection: 'previous' });
+
+      try {
+        await loadRecentImage(target.imageUrl);
+        if (!mountedRef.current || generation !== generationRef.current) return;
+        if (cursorRef.current !== targetIndex + 1) return;
+        if (timelineRef.current[targetIndex]?.artwork.id !== target.id) return;
+        showAt(targetIndex);
+      } catch {
+        if (!mountedRef.current || generation !== generationRef.current) return;
+        lastActionRef.current = 'previous';
+        commit({
+          buffering: false,
+          loadingDirection: null,
+          error: 'Could not load the previous photo. Try again?',
+        });
+      } finally {
+        advancingRef.current = false;
+      }
+    },
+    [commit, showAt],
+  );
+
+  const previous = useCallback(() => {
+    if (!mountedRef.current || stateRef.current.buffering || advancingRef.current) return;
+    if (stateRef.current.current === null) return;
+
+    const cursor = cursorRef.current;
+    if (cursor <= 0) return;
+    const target = timelineRef.current[cursor - 1];
+    if (!target) return;
+
+    imageFailuresRef.current = 0;
+    pendingReplacementRef.current = false;
+    lastActionRef.current = 'previous';
+
+    if (isRecentImageReady(target.artwork.imageUrl)) {
+      showAt(cursor - 1);
+      return;
+    }
+
+    void loadPrevious(target.artwork, cursor - 1);
+  }, [loadPrevious, showAt]);
 
   const handleImageReady = useCallback((readyId: string) => {
-    if (stateRef.current.current?.id === readyId) {
+    const entry = timelineRef.current[cursorRef.current];
+    if (entry && entry.artwork.id === readyId) {
+      entry.visited = true;
       imageFailuresRef.current = 0;
     }
   }, []);
@@ -227,54 +324,85 @@ export function useGallery() {
       if (!mountedRef.current || stateRef.current.current?.id !== failedId) return;
 
       imageFailuresRef.current += 1;
-      pendingReplacementRef.current = true;
+      const timeline = timelineRef.current;
+      const cursor = cursorRef.current;
+      const entry = timeline[cursor];
+      const isVisited = entry?.artwork.id === failedId && entry.visited;
 
       // After a burst of failures the network is likely the problem, not a
       // single bad record. Stop hot-looping and let the buffer retry quietly.
       if (imageFailuresRef.current >= MAX_IMAGE_FAILURES) {
+        pendingReplacementRef.current = !isVisited;
+        lastActionRef.current = isVisited ? 'reload' : 'next';
         commit({
           buffering: false,
+          loadingDirection: null,
           error: 'Images are not loading. Check your connection and try again.',
         });
         ensureBufferRef.current();
         return;
       }
 
-      // Drop the broken record and immediately slide in a healthy candidate.
-      queueRef.current = queueRef.current.filter((item) => item.id !== failedId);
-      const candidate = queueRef.current.shift();
-
-      if (candidate) {
+      // A photo that loaded before stays in the history: report the error and
+      // let Retry reload the same image instead of skipping forward.
+      if (isVisited) {
         pendingReplacementRef.current = false;
+        lastActionRef.current = 'reload';
         commit({
-          current: candidate,
-          error: null,
           buffering: false,
-          queueCount: queueRef.current.length,
+          loadingDirection: null,
+          error: 'This image could not be loaded. Try again?',
         });
-        ensureBufferRef.current();
-        schedulePrefetch();
         return;
       }
 
-      commit({ queueCount: 0 });
+      pendingReplacementRef.current = true;
+      lastActionRef.current = 'next';
+
+      if (entry && entry.artwork.id === failedId) {
+        // Drop the broken record and immediately slide in a healthy candidate.
+        timeline.splice(cursor, 1);
+        if (cursor < timeline.length) {
+          showAt(cursor);
+          return;
+        }
+
+        cursorRef.current = timeline.length > 0 ? timeline.length - 1 : -1;
+        updateRetainedBehind();
+        commit({
+          queueCount: 0,
+          canGoBack: cursorRef.current > 0,
+        });
+      } else {
+        commit({ queueCount: Math.min(BUFFER_SIZE, aheadCount()) });
+      }
+
       void fetchAndShow();
     },
-    [commit, fetchAndShow, schedulePrefetch],
+    [aheadCount, commit, fetchAndShow, showAt, updateRetainedBehind],
   );
 
   const retry = useCallback(() => {
-    if (!mountedRef.current || stateRef.current.buffering) return;
+    if (!mountedRef.current || stateRef.current.buffering || advancingRef.current) return;
     clearRetryTimer();
     imageFailuresRef.current = 0;
     commit({ error: null });
 
-    if (queueRef.current.length > 0) {
+    const action = lastActionRef.current;
+    if (action === 'previous' && cursorRef.current > 0) {
+      previous();
+      return;
+    }
+    if (action === 'reload' && stateRef.current.current) {
+      commit({ imageAttempt: stateRef.current.imageAttempt + 1 });
+      return;
+    }
+    if (cursorRef.current + 1 < timelineRef.current.length) {
       next();
       return;
     }
     void fetchAndShow();
-  }, [clearRetryTimer, commit, fetchAndShow, next]);
+  }, [clearRetryTimer, commit, fetchAndShow, next, previous]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -293,9 +421,8 @@ export function useGallery() {
           if (!mountedRef.current || generation !== generationRef.current) return;
           await preloadPreview(artwork);
           if (!mountedRef.current || generation !== generationRef.current) return;
-          commit({ current: artwork, initializing: false, buffering: false, error: null });
-          ensureBufferRef.current();
-          schedulePrefetch();
+          timelineRef.current.push({ artwork, visited: false });
+          showAt(timelineRef.current.length - 1);
           return;
         } catch {
           if (!mountedRef.current || generation !== generationRef.current) return;
@@ -332,8 +459,9 @@ export function useGallery() {
         prefetchTimerRef.current = null;
       }
       window.removeEventListener('online', handleOnline);
+      clearRecentImages();
     };
-  }, [clearRetryTimer, commit, schedulePrefetch]);
+  }, [clearRetryTimer, commit, showAt]);
 
-  return { ...state, next, retry, handleImageError, handleImageReady };
+  return { ...state, next, previous, retry, handleImageError, handleImageReady };
 }
