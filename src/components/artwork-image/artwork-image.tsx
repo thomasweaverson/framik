@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { Artwork } from '../../types/artwork';
-import { rememberImageDimensions } from '../../services/image-info';
+import {
+  rememberImageDimensions,
+  rememberResourceTimingSize,
+} from '../../services/image-info';
 import type { ImageDimensions } from '../../services/image-info';
 import styles from './artwork-image.module.css';
 
@@ -44,6 +47,7 @@ export default function ArtworkImage({ artwork, onError, onReady, onDimensions }
         draggable={false}
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
+          rememberResourceTimingSize(artwork.imageUrl);
           if (naturalWidth > 0 && naturalHeight > 0) {
             const dimensions = { width: naturalWidth, height: naturalHeight };
             rememberImageDimensions(artwork.imageUrl, dimensions);

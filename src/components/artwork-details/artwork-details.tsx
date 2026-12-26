@@ -14,19 +14,25 @@ interface Props {
   dimensions: ImageDimensions | null;
 }
 
+const isPositiveByteCount = (value: number | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0;
+
 export default function ArtworkDetails({ artwork, dimensions }: Props) {
   const [measured, setMeasured] = useState<{
     url: string;
     bytes: number | null;
   } | null>(null);
 
-  const cachedBytes =
-    measured?.url === artwork.imageUrl
-      ? measured.bytes
-      : getCachedImageFileSize(artwork.imageUrl);
+  const providedBytes = isPositiveByteCount(artwork.fileSizeBytes)
+    ? artwork.fileSizeBytes
+    : null;
+  const cachedBytes = getCachedImageFileSize(artwork.imageUrl);
+  const measuredBytes =
+    measured?.url === artwork.imageUrl ? measured.bytes : undefined;
 
   useEffect(() => {
     const url = artwork.imageUrl;
+    if (isPositiveByteCount(artwork.fileSizeBytes)) return;
     if (getCachedImageFileSize(url) !== undefined) return;
 
     let active = true;
@@ -36,22 +42,20 @@ export default function ArtworkDetails({ artwork, dimensions }: Props) {
     return () => {
       active = false;
     };
-  }, [artwork.imageUrl]);
+  }, [artwork.imageUrl, artwork.fileSizeBytes]);
 
-  const rawBytes =
-    cachedBytes === undefined ? undefined : (cachedBytes ?? artwork.fileSizeBytes ?? null);
-  const sizeBytes =
-    rawBytes === undefined
-      ? undefined
-      : rawBytes !== null && Number.isFinite(rawBytes) && rawBytes > 0
-        ? rawBytes
-        : null;
+  const resolvedBytes =
+    providedBytes !== null
+      ? providedBytes
+      : cachedBytes !== undefined
+        ? cachedBytes
+        : measuredBytes;
   const sizeText =
-    sizeBytes === undefined
+    resolvedBytes === undefined
       ? 'Measuring…'
-      : sizeBytes === null
+      : resolvedBytes === null
         ? 'Unavailable'
-        : formatFileSize(sizeBytes);
+        : formatFileSize(resolvedBytes);
 
   return (
     <div className={styles.details}>
