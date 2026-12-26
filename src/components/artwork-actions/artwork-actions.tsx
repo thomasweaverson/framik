@@ -1,4 +1,4 @@
-import { Check, Download, ExternalLink, Info, LoaderCircle } from 'lucide-react';
+import { Check, Download, ExternalLink, Info, LoaderCircle, Maximize2 } from 'lucide-react';
 import type { SaveStatus } from '../../types/save-status';
 import styles from './artwork-actions.module.css';
 
@@ -7,6 +7,7 @@ interface Props {
   sourceUrl: string;
   showDetails: boolean;
   onSave: () => void;
+  onFullscreen: () => void;
   onToggleDetails: () => void;
 }
 
@@ -15,6 +16,7 @@ export default function ArtworkActions({
   sourceUrl,
   showDetails,
   onSave,
+  onFullscreen,
   onToggleDetails,
 }: Props) {
   return (
@@ -34,6 +36,14 @@ export default function ArtworkActions({
         ) : (
           <Download size={18} strokeWidth={1.7} />
         )}
+      </button>
+      <button
+        className={styles.iconButton}
+        onClick={onFullscreen}
+        aria-label="View fullscreen"
+        title="View fullscreen"
+      >
+        <Maximize2 size={18} strokeWidth={1.7} />
       </button>
       <button
         className={styles.iconButton}

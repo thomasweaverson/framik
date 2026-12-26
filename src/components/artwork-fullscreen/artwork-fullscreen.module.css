@@ -1,0 +1,132 @@
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0a0a0a;
+  overscroll-behavior: contain;
+}
+
+.imageButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.imageButton:disabled {
+  cursor: default;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.closeButton {
+  position: absolute;
+  z-index: 6;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: #f0ece5;
+  background: rgb(17 17 17 / 58%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.closeButton:hover {
+  background: rgb(34 34 34 / 82%);
+  border-color: rgb(255 255 255 / 32%);
+}
+
+.closeButton:active {
+  transform: scale(.95);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid #d5c7aa;
+  outline-offset: 2px;
+}
+
+.buffering {
+  position: absolute;
+  z-index: 5;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  color: #f2eee7;
+  background: rgb(17 17 17 / 62%);
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+  animation: pill-in 220ms ease both;
+  pointer-events: none;
+}
+
+.bufferingRing {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-top-color: #f2eee7;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+.errorArea {
+  position: absolute;
+  z-index: 7;
+  right: 12px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.errorArea > * {
+  margin-top: 0;
+}
+
+@keyframes pill-in {
+  from { opacity: 0; transform: translate(-50%, -5px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buffering,
+  .bufferingRing {
+    animation: none;
+  }
+
+  .closeButton {
+    transition: none;
+  }
+
+  .closeButton:active {
+    transform: none;
+  }
+}

@@ -17,6 +17,7 @@ interface Props {
   onPrevious: () => void;
   backDisabled: boolean;
   onSave: () => void;
+  onFullscreen: () => void;
   onToggleDetails: () => void;
 }
 
@@ -30,6 +31,7 @@ export default function ArtworkCaption({
   onPrevious,
   backDisabled,
   onSave,
+  onFullscreen,
   onToggleDetails,
 }: Props) {
   const creatorLine =
@@ -50,6 +52,7 @@ export default function ArtworkCaption({
           sourceUrl={artwork.sourceUrl}
           showDetails={showDetails}
           onSave={onSave}
+          onFullscreen={onFullscreen}
           onToggleDetails={onToggleDetails}
         />
       </div>

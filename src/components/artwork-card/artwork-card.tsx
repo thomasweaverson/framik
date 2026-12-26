@@ -12,6 +12,7 @@ interface Props {
   artwork: Artwork;
   onNext: () => void;
   onPrevious: () => void;
+  onFullscreen: () => void;
   onImageError: (id: string) => void;
   onImageReady: (id: string) => void;
   disabled: boolean;
@@ -26,6 +27,7 @@ export default function ArtworkCard({
   artwork,
   onNext,
   onPrevious,
+  onFullscreen,
   onImageError,
   onImageReady,
   disabled,
@@ -73,6 +75,7 @@ export default function ArtworkCard({
         onPrevious={onPrevious}
         backDisabled={buffering || loadingDirection !== null}
         onSave={save}
+        onFullscreen={onFullscreen}
         onToggleDetails={() => setDetailsId(showDetails ? null : artwork.id)}
       />
     </main>
