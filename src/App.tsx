@@ -16,8 +16,11 @@ export default function App() {
     buffering,
     error,
     queueCount,
+    canGoBack,
+    loadingDirection,
     imageAttempt,
     next,
+    previous,
     retry,
     handleImageError,
     handleImageReady,
@@ -36,11 +39,14 @@ export default function App() {
           <ArtworkCard
             artwork={current}
             onNext={next}
+            onPrevious={previous}
             onImageError={handleImageError}
             onImageReady={handleImageReady}
             disabled={buffering}
             buffering={buffering}
             queueCount={queueCount}
+            canGoBack={canGoBack}
+            loadingDirection={loadingDirection}
             imageAttempt={imageAttempt}
           />
         ) : (
@@ -49,7 +55,11 @@ export default function App() {
 
         {error && <ErrorNotice error={error} onRetry={retry} />}
 
-        <ScreenReaderStatus buffering={buffering} initializing={initializing} />
+        <ScreenReaderStatus
+          buffering={buffering}
+          initializing={initializing}
+          loadingDirection={loadingDirection}
+        />
       </div>
 
       <AppFooter />

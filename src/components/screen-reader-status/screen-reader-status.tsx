@@ -1,13 +1,21 @@
+import type { LoadingDirection } from '../../types/loading-direction';
 import styles from './screen-reader-status.module.css';
 
 interface Props {
   buffering: boolean;
   initializing: boolean;
+  loadingDirection: LoadingDirection | null;
 }
 
-export default function ScreenReaderStatus({ buffering, initializing }: Props) {
+export default function ScreenReaderStatus({
+  buffering,
+  initializing,
+  loadingDirection,
+}: Props) {
   const message = buffering
-    ? 'Loading the next image'
+    ? loadingDirection === 'previous'
+      ? 'Loading the previous image'
+      : 'Loading the next image'
     : initializing
       ? 'Loading the gallery'
       : '';

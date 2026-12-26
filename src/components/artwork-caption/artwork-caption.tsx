@@ -3,7 +3,7 @@ import type { SaveStatus } from "../../types/save-status";
 import type { ImageDimensions } from "../../services/image-info";
 import ArtworkActions from "../artwork-actions/artwork-actions";
 import ArtworkDetails from "../artwork-details/artwork-details";
-import BufferCount from "../gallery-navigation/gallery-navigation";
+import GalleryNavigation from "../gallery-navigation/gallery-navigation";
 import SaveNotice from "../save-notice/save-notice";
 import styles from "./artwork-caption.module.css";
 
@@ -13,6 +13,9 @@ interface Props {
   showDetails: boolean;
   queueCount: number;
   dimensions: ImageDimensions | null;
+  canGoBack: boolean;
+  onPrevious: () => void;
+  backDisabled: boolean;
   onSave: () => void;
   onToggleDetails: () => void;
 }
@@ -23,6 +26,9 @@ export default function ArtworkCaption({
   showDetails,
   queueCount,
   dimensions,
+  canGoBack,
+  onPrevious,
+  backDisabled,
   onSave,
   onToggleDetails,
 }: Props) {
@@ -33,7 +39,12 @@ export default function ArtworkCaption({
   return (
     <section className={styles.caption}>
       <div className={styles.metadata}>
-        <BufferCount queueCount={queueCount} />
+        <GalleryNavigation
+          queueCount={queueCount}
+          canGoBack={canGoBack}
+          disabled={backDisabled}
+          onPrevious={onPrevious}
+        />
         <ArtworkActions
           saveStatus={saveStatus}
           sourceUrl={artwork.sourceUrl}

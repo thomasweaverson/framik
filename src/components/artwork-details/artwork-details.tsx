@@ -38,8 +38,14 @@ export default function ArtworkDetails({ artwork, dimensions }: Props) {
     };
   }, [artwork.imageUrl]);
 
-  const sizeBytes =
+  const rawBytes =
     cachedBytes === undefined ? undefined : (cachedBytes ?? artwork.fileSizeBytes ?? null);
+  const sizeBytes =
+    rawBytes === undefined
+      ? undefined
+      : rawBytes !== null && Number.isFinite(rawBytes) && rawBytes > 0
+        ? rawBytes
+        : null;
   const sizeText =
     sizeBytes === undefined
       ? 'Measuring…'

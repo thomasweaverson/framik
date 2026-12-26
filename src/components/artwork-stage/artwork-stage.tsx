@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Artwork } from "../../types/artwork";
+import type { LoadingDirection } from "../../types/loading-direction";
 import type { ImageDimensions } from "../../services/image-info";
 import ArtworkImage from "../artwork-image/artwork-image";
 import styles from "./artwork-stage.module.css";
@@ -12,6 +13,7 @@ interface Props {
   onImageDimensions: (dimensions: ImageDimensions) => void;
   disabled: boolean;
   buffering: boolean;
+  loadingDirection: LoadingDirection | null;
   imageAttempt: number;
 }
 
@@ -23,6 +25,7 @@ export default function ArtworkStage({
   onImageDimensions,
   disabled,
   buffering,
+  loadingDirection,
   imageAttempt,
 }: Props) {
   const [tapCount, setTapCount] = useState(0);
@@ -57,7 +60,9 @@ export default function ArtworkStage({
         {buffering && (
           <span className={styles.buffering} role="status">
             <span className={styles.bufferingRing} aria-hidden="true" />
-            Finding the next shot
+            {loadingDirection === "previous"
+              ? "Loading previous photo"
+              : "Finding the next shot"}
           </span>
         )}
       </div>
